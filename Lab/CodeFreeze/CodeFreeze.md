@@ -48,8 +48,7 @@ Phần `speedtest` mới là chỗ đáng chú ý. Script dùng một job chạy
 
 Tôi kiểm tra Security log sau mốc `6.exe` xuất hiện. Lúc **13:10:32 ngày 21/01/2026**, log ghi nhận **19 sự kiện `Event ID 4799`** có cùng `CallerProcessName` là `C:\Windows\System32\notepad.exe`.
 
-Event này ghi nhận việc liệt kê thành viên của các nhóm bảo mật cục bộ. Các nhóm được truy vấn gồm `Builtin\Administrators`, `Builtin\Remote Desktop Users` và `Builtin\Remote Management Users`. Điểm đáng chú ý là toàn bộ 19 sự kiện đều ghi nhận `notepad.exe` là tiến trình thực hiện truy vấn. [Microsoft Learn](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4799)
-
+Event này ghi nhận việc liệt kê thành viên của các nhóm bảo mật cục bộ. Các nhóm được truy vấn gồm `Builtin\Administrators`, `Builtin\Remote Desktop Users` và `Builtin\Remote Management Users`. Điểm đáng chú ý là toàn bộ 19 sự kiện đều ghi nhận `notepad.exe` là tiến trình thực hiện truy vấn.
 ![Event ID 4799 ghi nhận các truy vấn nhóm cục bộ từ notepad.exe](<images/image(20261129-140811).png>)
 
 ## Privilege Escalation
@@ -88,8 +87,8 @@ Trong `.git/logs/HEAD` của repository `webpage`, dòng `commit (initial): init
 
 ![Commit đầu tiên trong reflog HEAD của repository webpage](<images/image(20261129-235717).png>)
 
-Để tìm commit liên quan đến `secret.sh`, tôi đối chiếu thời điểm xuất hiện của `.git-scanner-init` với reflog. Ba bản ghi trong `$UsnJrnl` có cùng mốc **13:10:53 ngày 22/01/2026** và ghi các cờ `FileCreate`, `BasicInfoChange` và `Close` tích lũy trên cùng tệp. Dữ liệu này cho một mốc đối chiếu. [Microsoft Learn](https://learn.microsoft.com/en-us/windows/win32/fileio/change-journal-records)
+Để tìm commit liên quan đến `secret.sh`, tôi đối chiếu thời điểm xuất hiện của `.git-scanner-init` với reflog. Ba bản ghi trong `$UsnJrnl` có cùng mốc **13:10:53 ngày 22/01/2026** và ghi các cờ `FileCreate`, `BasicInfoChange` và `Close` trên cùng tệp. 
 
 ![Các bản ghi tạo tệp đánh dấu .git-scanner-init cùng timestamp](<images/image(20261130-000013).png>)
 
-Theo kết quả lab, `delete logs` là commit đầu tiên kích hoạt `secret.sh` qua hook `pre-commit`. Reflog ghi timestamp `1769087439`, tương ứng **13:10:39 UTC ngày 22/01/2026**, với hash `70c08d68cbec8c04ff967616f306e22a21e9aba0`. Khi đối chiếu theo UTC, mốc này sớm hơn lúc tệp đánh dấu xuất hiện **14 giây**. Git có thể lấy timestamp dùng cho reflog trước khi `pre-commit` chạy. [Mã nguồn Git](https://github.com/git/git/blob/master/builtin/commit.c) · [Cách Git lấy timestamp mặc định](https://github.com/git/git/blob/master/ident.c)
+Theo kết quả lab, `delete logs` là commit đầu tiên kích hoạt `secret.sh` qua hook `pre-commit`. Reflog ghi timestamp `1769087439`, tương ứng **13:10:39 UTC ngày 22/01/2026**, với hash `70c08d68cbec8c04ff967616f306e22a21e9aba0`.
